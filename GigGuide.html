@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+  background:#131314;
+  color:#e5e2e3;
+  font-family:'Sora', sans-serif;
+}
+
+.btn {
+  background:#cf5cff;
+  padding:6px 12px;
+  border-radius:999px;
+  margin-top:8px;
+}
+
+.category {
+  border:1px solid #444;
+  padding:6px 12px;
+  border-radius:999px;
+}
+
+.neon {
+  box-shadow:0 0 15px rgba(195,244,0,0.6);
+}
+</style>
+</head>
+
+<body class="pb-24">
+
+<!-- ================= HERO ================= -->
+<section class="relative h-[420px]">
+  <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745"
+       class="absolute w-full h-full object-cover">
+
+  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30"></div>
+
+  <div class="absolute bottom-6 left-6">
+    <h1 class="text-3xl font-extrabold">GIG GUIDE</h1>
+  </div>
+</section>
+
+<!-- ================= EXPLORE ================= -->
+<div id="explore" class="p-4 space-y-6">
+
+<div class="flex overflow-x-auto gap-3">
+  <button onclick="filter('nightlife')" class="category">Nightlife</button>
+  <button onclick="filter('festival')" class="category">Festival</button>
+  <button onclick="filter('music')" class="category">Music</button>
+  <button onclick="filter('lifestyle')" class="category">Lifestyle</button>
+  <button onclick="filter('sports')" class="category">Sports</button>
+</div>
+
+<div id="events">
+
+<div class="event bg-[#1c1b1c] p-4 rounded-2xl" data-type="nightlife">
+  <h3>D48 Night Party</h3>
+  <button onclick="viewEvent('D48 Night Party')" class="btn">View Event</button>
+</div>
+
+<div class="event bg-[#1c1b1c] p-4 rounded-2xl" data-type="festival">
+  <h3>Amapiano Festival</h3>
+  <button onclick="viewEvent('Amapiano Festival')" class="btn">View Event</button>
+</div>
+
+</div>
+</div>
+
+<!-- ================= EVENT DETAIL ================= -->
+<div id="eventDetail" class="hidden p-6">
+  <h2 id="eventTitle" class="text-xl font-bold"></h2>
+
+  <button onclick="saveMoney()" class="mt-4 bg-yellow-400 text-black px-4 py-2 rounded-full">
+    Save for Event
+  </button>
+  <select
+  id="ticketType"
+  class="w-full p-3 bg-black rounded-xl mt-3">
+
+  <option value="General">
+    General Admission
+  </option>
+
+  <option value="VIP">
+    VIP
+  </option>
+
+  <option value="VVIP">
+    VVIP
+  </option>
+
+</select>
+
+  <button onclick="buyTicket(currentEvent)" class="ml-2 bg-lime-400 text-black px-4 py-2 rounded-full">
+    Buy Ticket
+  </button>
+
+  <!-- ✅ MENU -->
+  <a href="https://d48.co.za/wp-content/uploads/2024/02/D48-Drinks-Menu.pdf"
+     target="_blank"
+     class="block mt-4 bg-purple-500 text-center py-2 rounded-full">
+    View Drinks Menu
+  </a>
+
+  <!-- ✅ GALLERY -->
+  <div class="grid grid-cols-3 gap-2 mt-4">
+    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063" class="rounded-lg">
+    <img src="https://images.unsplash.com/photo-1518972559570-7cc1309f3229" class="rounded-lg">
+    <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745" class="rounded-lg">
+  </div>
+
+  <!-- ✅ INSTAGRAM -->
+  <a href="https://www.instagram.com/d48midrand/"
+     target="_blank"
+     class="block mt-3 bg-pink-500 text-center py-2 rounded-full">
+    View More Events
+  </a>
+</div>
+
+<!-- ================= LIVE TRACK ================= -->
+<div id="live" class="hidden p-6">
+
+  <h2 class="text-xl mb-4">Live Events Near You</h2>
+
+  <!-- ✅ EVENT LIST -->
+  <div class="space-y-3">
+
+    <div onclick="openMap('D48 Bar & Grill', -26.006770, 28.123510)"
+         class="bg-[#1c1b1c] p-4 rounded-xl cursor-pointer">
+      <h3 class="font-bold">D48 Night Party</h3>
+      <p class="text-sm text-gray-400">Midrand • Live Now</p>
+    </div>
+
+    <div onclick="openMap('Amapiano Festival', -26.2041, 28.0473)"
+         class="bg-[#1c1b1c] p-4 rounded-xl cursor-pointer">
+      <h3 class="font-bold">Amapiano Festival</h3>
+      <p class="text-sm text-gray-400">Johannesburg • Live Now</p>
+    </div>
+
+  </div>
+
+  <!-- ✅ MAP -->
+  <div id="mapBox" class="hidden mt-6">
+    <h3 id="mapTitle" class="mb-2 font-bold"></h3>
+
+    <iframe id="mapFrame"
+      class="w-full h-60 rounded-xl border">
+    </iframe>
+  </div>
+
+</div>
+
+<!-- ================= BUDGET ================= -->
+<div id="budget" class="hidden p-6">
+
+  <h2 class="text-xl mb-4">Your Savings</h2>
+
+  
+
+  <p id="savedText" class="mt-2">
+    <div
+id="budgetPlansContainer"
+class="mt-6 space-y-4">
+</div>
+
+  </p>
+
+</div>
+
+
+<!-- ================= TICKETS ================= -->
+<div id="tickets" class="hidden p-6">
+  <h2 class="text-xl mb-4">Your Ticket</h2>
+
+  <div id="ticketBox" class="hidden bg-[#1c1b1c] p-4 rounded-xl">
+    <div id="realQRCode"
+     class="mt-4 bg-white p-2 rounded-lg inline-block">
+</div>
+
+<p id="ticketIdDisplay"
+   class="mt-2 text-xs text-gray-400">
+</p>
+    <p id="ticketName"></p>
+
+    
+    
+  </div>
+</div>
+
+<!-- ================= SEARCH ================= -->
+<div id="search" class="hidden p-6">
+
+  <input
+    id="searchInput"
+    type="text"
+    placeholder="Search events..."
+    onkeyup="searchEvents()"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <div
+    id="searchResults"
+    class="mt-4 space-y-3">
+  </div>
+
+</div>
+
+<!-- ================= PROFILE ================= -->
+<!-- ================= PROFILE ================= -->
+<div id="profile" class="hidden p-6">
+
+  <h2 class="text-xl font-bold mb-4">User Profile</h2>
+
+  <!-- Sign In / Sign Up Button -->
+<div class="flex justify-end mb-4">
+
+    <button
+        id="profileLoginBtn"
+        onclick="openLoginPage()"
+        class="bg-lime-400 text-black px-5 py-2 rounded-full font-bold hover:scale-105 transition">
+
+        Sign In / Sign Up
+
+    </button>
+
+</div>
+
+
+  <button onclick="toggleProfileArea('profileInfoSection')"
+  class="w-full bg-[#1c1b1c] p-3 rounded-xl text-left font-bold mb-3">
+  Profile Information ⌄
+</button>
+
+<div id="profileInfoSection">
+
+  <div class="bg-[#1c1b1c] p-4 rounded-xl space-y-3">
+
+    <input id="profileName" class="w-full p-2 bg-black rounded-lg"
+      placeholder="Name">
+
+    <input id="profileSurname" class="w-full p-2 bg-black rounded-lg"
+      placeholder="Surname">
+
+      <input id="profileIdNumber"
+      type="text"
+      maxlength="13"
+  class="w-full p-2 bg-black rounded-lg"
+      placeholder="South African ID Number (13 digits)">
+
+    <input id="profileEmail" class="w-full p-2 bg-black rounded-lg"
+      placeholder="Email">
+
+    <hr class="border-gray-600 my-2">
+
+  <!-- CARD PAYMENT DETAILS -->
+
+<div id="newPaymentMethodForm" class="space-y-3">
+
+  <!-- Cardholder Name -->
+  <input
+    id="cardHolderName"
+    type="text"
+    placeholder="Cardholder Name"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <!-- Card Number -->
+  <input
+    id="cardNumber"
+    type="text"
+    maxlength="19"
+    placeholder="Card Number"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <!-- CVV -->
+  <input
+    id="cardCVV"
+    type="password"
+    maxlength="4"
+    placeholder="CVV"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <button
+    type="button"
+    onclick="saveCardMethod()"
+    class="w-full bg-lime-400 text-black py-2 rounded-xl font-bold">
+
+    Save Card
+
+  </button>
+  <div id="savedCardsContainer"
+     class="mt-4 bg-black p-3 rounded-xl">
+
+  <h3 class="font-bold mb-2">
+    Saved Cards
+  </h3>
+
+  <div id="savedCardsList">
+    No cards saved
+  </div>
+
+
+</div>
+
+</div>
+  </div>
+
+  <button onclick="saveProfile()"
+    class="w-full mt-4 bg-lime-400 text-black py-3 rounded-full font-bold">
+    Save Profile
+  </button>
+
+  <div id="profileOutput" class="hidden mt-4 bg-[#1c1b1c] p-4 rounded-xl text-sm"></div>
+  </div>
+  <hr class="border-gray-600 my-3">
+
+  <button onclick="toggleProfileArea('personalInfoSection')"
+  class="w-full bg-[#1c1b1c] p-3 rounded-xl text-left font-bold mb-3 mt-4">
+  Personal Information ⌄
+</button>
+
+<div id="personalInfoSection">
+<!-- PROFILE PHOTO -->
+<label class="text-sm text-gray-400">Profile Photo</label>
+<input type="file" id="profilePic" accept="image/*"
+  class="w-full p-2 bg-black rounded-lg mb-2">
+
+<!-- USERNAME -->
+<input id="username" class="w-full p-2 bg-black rounded-lg mb-2"
+  placeholder="Username">
+
+<!-- PHONE -->
+<input id="phone" class="w-full p-2 bg-black rounded-lg mb-2"
+  placeholder="Phone Number">
+
+<!-- DATE OF BIRTH -->
+<input type="date" id="dob"
+  class="w-full p-2 bg-black rounded-lg mb-2">
+
+<!-- SAVE BUTTON -->
+<button onclick="saveProfileExtra()"
+  class="w-full mt-3 bg-purple-500 text-black py-2 rounded-full font-bold">
+  Save Personal Info
+</button>
+
+<!-- DISPLAY AREA -->
+<div id="profileExtraDisplay" class="hidden mt-4 bg-black p-3 rounded-xl">
+
+  <img id="extraPic" class="w-20 h-20 rounded-full object-cover mb-2">
+
+  <p id="extraUsername"></p>
+  <p id="extraPhone"></p>
+  <p id="extraDob"></p>
+  <p id="extraAge"></p>
+
+</div>
+</div>
+<h3 class="text-lg font-bold mb-2">Your Activity</h3>
+
+<!-- SAVED EVENTS -->
+<div class="bg-[#1c1b1c] p-3 rounded-xl mb-3">
+
+  <button onclick="toggleSection('savedEventsList')" class="w-full text-left font-semibold">
+    Saved Events ⌄
+  </button>
+
+  <ul id="savedEventsList" class="text-sm text-gray-300 mt-2 hidden"></ul>
+</div>
+
+<!-- PURCHASED TICKETS -->
+<div class="bg-[#1c1b1c] p-3 rounded-xl mb-3">
+
+  <button onclick="toggleSection('ticketsList')" class="w-full text-left font-semibold">
+    Purchased Tickets ⌄
+  </button>
+
+  <ul id="ticketsList" class="text-sm text-gray-300 mt-2 hidden"></ul>
+</div>
+
+<!-- PAST EVENTS -->
+<div class="bg-[#1c1b1c] p-3 rounded-xl mb-3">
+
+  <button onclick="toggleSection('pastEventsList')" class="w-full text-left font-semibold">
+    Past Events ⌄
+  </button>
+
+  <ul id="pastEventsList" class="text-sm text-gray-300 mt-2 hidden"></ul>
+</div>
+
+<!-- QR HISTORY -->
+<div class="bg-[#1c1b1c] p-3 rounded-xl">
+
+  <button onclick="toggleSection('qrHistoryList')" class="w-full text-left font-semibold">
+    QR Code History ⌄
+  </button>
+
+  <ul id="qrHistoryList" class="text-sm text-gray-300 mt-2 hidden"></ul>
+</div>
+<button
+    id="logoutBtn"
+    onclick="logoutUser()"
+    class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-bold transition">
+    Logout
+</button>
+</div>
+<!-- ================= NAV ================= -->
+<nav class="fixed bottom-0 w-full flex justify-around bg-black/80 p-4">
+  <button onclick="switchPage('explore')">Explore</button>
+  <button onclick="switchPage('search')">Search</button>
+  <button onclick="switchPage('live')">Live</button>
+  <button onclick="switchPage('budget')">Budget</button>
+  <button onclick="switchPage('tickets')">Tickets</button>
+  <button onclick="switchPage('profile')">Profile</button>
+</nav>
+
+<script>
+let currentEvent = ""; const eventDates = {
+
+  "Cyberpunk Rave": "2026-08-15",
+
+  "D48 Night Party": "2026-07-20",
+
+  "Amapiano Festival": "2026-09-10"
+
+};
+let savedAmount = 200;
+
+function switchPage(page) {
+  const pages = ['explore','search','live','budget','tickets','profile','eventDetail'];
+  pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+  document.getElementById(page).classList.remove('hidden');
+
+  if (page === "profile") {
+  loadProfileHistory();
+}
+}
+
+function filter(type) {
+  document.querySelectorAll('.event').forEach(el => {
+    el.style.display = el.dataset.type === type ? 'block' : 'none';
+  });
+}
+
+function viewEvent(name) {
+  currentEvent = name;
+  document.getElementById('eventTitle').innerText = name;
+  switchPage('eventDetail');
+}
+
+function buyTicket(name) {
+  document.getElementById('ticketBox').classList.remove('hidden');
+  document.getElementById('ticketName').innerText = name;
+  switchPage('tickets');
+
+    let tickets = JSON.parse(localStorage.getItem('tickets') || "[]");
+  tickets.push(name);
+  localStorage.setItem('tickets', JSON.stringify(tickets));
+
+ 
+}
+
+function addPastEvent(name) {
+  let past = JSON.parse(localStorage.getItem('pastEvents') || "[]");
+  past.push(name);
+  localStorage.setItem('pastEvents', JSON.stringify(past));
+}
+
+function saveEvent(name) {
+  let saved = JSON.parse(localStorage.getItem('savedEvents') || "[]");
+  saved.push(name);
+  localStorage.setItem('savedEvents', JSON.stringify(saved));
+}
+
+function saveMoney() {
+  savedAmount += 100;
+  let percent = (savedAmount / 1000) * 100;
+
+ 
+  document.getElementById('savedText').innerText =
+    "Saved: R" + savedAmount + " / R1000";
+}
+
+function addToFavorites(eventName) {
+
+  let favorites =
+    JSON.parse(
+      localStorage.getItem("savedEvents") || "[]"
+    );
+
+  if (favorites.includes(eventName)) {
+
+    alert(
+      eventName +
+      " is already in favourites."
+    );
+
+    return;
+  }
+
+  favorites.push(eventName);
+
+  localStorage.setItem(
+    "savedEvents",
+    JSON.stringify(favorites)
+  );
+
+  alert(
+    eventName +
+    " added to favourites ⭐"
+  );
+
+}
+
+/* ✅ NEW: MAP FUNCTION */
+function openMap(name, lat, lng) {
+  document.getElementById('mapBox').classList.remove('hidden');
+  document.getElementById('mapTitle').innerText = name;
+  document.getElementById('mapFrame').src =
+    `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+}
+function saveProfile() {
+  const profile = {
+    name: document.getElementById('profileName').value,
+    surname: document.getElementById('profileSurname').value,
+    idNumber:document.getElementById('profileIdNumber').value,
+    email: document.getElementById('profileEmail').value,
+    bankName: document.getElementById('bankName').value,
+    accountHolder: document.getElementById('accountHolder').value,
+    accountNumber: document.getElementById('accountNumber').value,
+    accountType: document.getElementById('accountType').value
+  };
+
+  const output =
+    `<b>Name:</b> ${profile.name} ${profile.surname}<br>` +
+    `<b>Email:</b> ${profile.email}<br><br>` +
+    `<b>Bank Details:</b><br>` +
+    `Bank: ${profile.bankName}<br>` +
+    `Holder: ${profile.accountHolder}<br>` +
+    `Account No: ${profile.accountNumber}<br>` +
+    `Type: ${profile.accountType}`;
+
+  const box = document.getElementById('profileOutput');
+  box.innerHTML = output;
+  box.classList.remove('hidden');
+
+  localStorage.setItem('userProfile', JSON.stringify(profile));
+  }
+  function saveProfileExtra() {
+  const username = document.getElementById('username').value;
+  const phone = document.getElementById('phone').value;
+  const dob = document.getElementById('dob').value;
+  const file = document.getElementById('profilePic').files[0];
+
+  // AGE CALCULATION
+  let age = "";
+  if (dob) {
+    const birth = new Date(dob);
+    const today = new Date();
+    age = today.getFullYear() - birth.getFullYear();
+
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+  }
+
+  // IMAGE DISPLAY
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      document.getElementById('extraPic').src = e.target.result;
+
+      // optional save image
+      localStorage.setItem('profilePicExtra', e.target.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // DISPLAY TEXT
+  document.getElementById('extraUsername').innerText = "Username: " + username;
+  document.getElementById('extraPhone').innerText = "Phone: " + phone;
+  document.getElementById('extraDob').innerText = "DOB: " + dob;
+  document.getElementById('extraAge').innerText = "Age: " + age;
+
+  document.getElementById('profileExtraDisplay').classList.remove('hidden');
+
+  // SAVE LOCALLY
+  const extraProfile = { username, phone, dob, age };
+  localStorage.setItem('extraProfile', JSON.stringify(extraProfile));
+}
+
+function loadProfileHistory() {
+
+  const savedEvents =
+    JSON.parse(
+      localStorage.getItem("savedEvents") || "[]"
+    );
+
+  const savedList =
+    document.getElementById(
+      "savedEventsList"
+    );
+
+  if (!savedList) return;
+
+  savedList.innerHTML = "";
+
+  if (savedEvents.length === 0) {
+
+    savedList.innerHTML =
+      "<li>No saved events</li>";
+
+    return;
+  }
+
+  savedEvents.forEach(event => {
+
+    savedList.innerHTML += `
+      <li class="py-1">
+        ⭐ ${event}
+      </li>
+    `;
+
+  });
+
+}
+
+  // RENDER LIST FUNCTION
+  function render(list, elementId) {
+    const el = document.getElementById(elementId);
+    el.innerHTML = "";
+
+    if (list.length === 0) {
+      el.innerHTML = "<li>No records found</li>";
+      return;
+    }
+
+    list.forEach(item => {
+      const li = document.createElement("li");
+     li.innerText =
+item.event + " - " + item.ticketId;
+      el.appendChild(li);
+    });
+
+  render(savedEvents, "savedEventsList");
+  render(tickets, "ticketsList");
+  render(pastEvents, "pastEventsList");
+  render(qrHistory, "qrHistoryList");
+  }
+
+function toggleSection(id) {
+  const el = document.getElementById(id);
+
+  if (el.classList.contains("hidden")) {
+    el.classList.remove("hidden");
+  } else {
+    el.classList.add("hidden");
+  }
+}
+
+// SOUTH AFRICAN ID VALIDATION
+document.addEventListener("DOMContentLoaded", () => {
+
+  const idField = document.getElementById("profileIdNumber");
+
+  if (!idField) return;
+
+  idField.addEventListener("input", function () {
+
+    // Numbers only
+    this.value = this.value.replace(/\D/g, "");
+
+    // Maximum 13 digits
+    if (this.value.length > 13) {
+      this.value = this.value.slice(0, 13);
+    }
+
+  });
+
+});
+function toggleProfileArea(id) {
+
+  const section = document.getElementById(id);
+
+  if (section.classList.contains("hidden")) {
+    section.classList.remove("hidden");
+  } else {
+    section.classList.add("hidden");
+  }
+
+}
+function maskSensitiveData(value, visibleDigits = 4) {
+
+  if (!value) return "";
+
+  const str = value.toString();
+
+  if (str.length <= visibleDigits) {
+    return "*".repeat(str.length);
+  }
+
+  return "*".repeat(str.length - visibleDigits) +
+         str.slice(-visibleDigits);
+}
+function displaySecureProfile(profile) {
+
+  const output =
+    `<b>Name:</b> ${profile.name} ${profile.surname}<br>` +
+
+    `<b>ID Number:</b> ${
+      maskSensitiveData(profile.idNumber || "")
+    }<br>` +
+
+    `<b>Email:</b> ${profile.email}<br><br>` +
+
+    `<b>Bank Details:</b><br>` +
+    `Bank: ${profile.bankName}<br>` +
+    `Holder: ${profile.accountHolder}<br>` +
+    `Account No: ${
+      maskSensitiveData(profile.accountNumber || "")
+    }<br>` +
+    `Type: ${profile.accountType}`;
+
+  const box = document.getElementById("profileOutput");
+
+  box.innerHTML = output;
+  box.classList.remove("hidden");
+}
+function hideSensitiveProfileInfo() {
+
+  const box = document.getElementById("profileOutput");
+
+  box.innerHTML = `
+    <b>Profile Saved Successfully</b><br><br>
+    Sensitive information such as ID numbers and
+    banking details has been hidden for security.
+  `;
+
+  box.classList.remove("hidden");
+}
+function generateValidationToken() {
+
+  const rawData =
+    Date.now() +
+    Math.random().toString(36).substring(2) +
+    navigator.userAgent;
+
+  return btoa(rawData)
+    .replace(/=/g, "")
+    .replace(/\+/g, "")
+    .replace(/\//g, "");
+}
+function generateSecureTicket(
+  eventName,
+  eventDate,
+  ticketType
+) {
+
+  let userId =
+    localStorage.getItem("userId");
+
+  if (!userId) {
+
+    userId =
+      "USER-" +
+      Math.floor(Math.random() * 1000000);
+
+    localStorage.setItem(
+      "userId",
+      userId
+    );
+  }
+
+  const ticketId =
+    "GG-" +
+    Date.now() +
+    "-" +
+    Math.floor(Math.random() * 100000);
+
+  const validationToken =
+    generateValidationToken();
+
+  return {
+
+    userId: userId,
+
+    ticketId: ticketId,
+
+    eventName: eventName,
+
+    eventDate: eventDate,
+
+    ticketType: ticketType,
+
+    purchaseDate:
+      new Date().toISOString(),
+
+    validationToken:
+      validationToken,
+
+    status: "VALID"
+
+  };
+}
+function createEventQR(
+  eventName,
+  eventDate,
+  ticketType
+) {
+
+  const ticketData =
+    generateSecureTicket(
+      eventName,
+      eventDate,
+      ticketType
+    );
+
+  let tickets =
+    JSON.parse(
+      localStorage.getItem(
+        "purchasedTickets"
+      ) || "[]"
+    );
+
+  tickets.push(ticketData);
+
+  localStorage.setItem(
+    "purchasedTickets",
+    JSON.stringify(tickets)
+  );
+
+ const qrBox =
+  document.getElementById(
+    "realQRCode"
+  );
+
+if (!qrBox) {
+  console.error("QR container not found");
+  return;
+}
+
+qrBox.innerHTML = "";
+
+  new QRCode(
+    qrBox,
+    {
+      text: JSON.stringify(
+        ticketData
+      ),
+      width: 180,
+      height: 180
+    }
+  );
+
+  document.getElementById(
+    "ticketIdDisplay"
+  ).innerHTML =
+
+    "Ticket ID: " +
+    ticketData.ticketId +
+    "<br>" +
+
+    "User ID: " +
+    ticketData.userId +
+    "<br>" +
+
+    "Event Date: " +
+    ticketData.eventDate +
+    "<br>" +
+
+    "Ticket Type: " +
+    ticketData.ticketType;
+
+  return ticketData;
+}
+const oldBuyTicket = buyTicket;
+
+buyTicket = function(eventName) {
+
+  oldBuyTicket(eventName);
+
+  const ticketType =
+
+    document.getElementById(
+      "ticketType"
+    )?.value || "General";
+
+  const eventDate =
+
+    eventDates[eventName] ||
+    "TBA";
+
+  const ticket =
+
+    createEventQR(
+      eventName,
+      eventDate,
+      ticketType
+    );
+
+  let qrHistory =
+
+    JSON.parse(
+      localStorage.getItem(
+        "qrHistory"
+      ) || "[]"
+    );
+
+  qrHistory.push({
+
+    ticketId:
+      ticket.ticketId,
+
+    event:
+      ticket.eventName,
+
+    token:
+      ticket.validationToken
+
+  });
+
+  localStorage.setItem(
+    "qrHistory",
+    JSON.stringify(qrHistory)
+  );
+};
+function openSavingsPopup() {
+
+  document
+    .getElementById("eventSavingsPopup")
+    .classList.remove("hidden");
+
+}
+
+function closeSavingsPopup() {
+
+  document
+    .getElementById("eventSavingsPopup")
+    .classList.add("hidden");
+
+}
+function saveEventPlan(){
+  const paymentMethod =
+document.getElementById("paymentMethod").value;
+
+const budget =
+document.getElementById("budgetAmount").value;
+
+const debitDate =
+document.getElementById("debitDate").value;
+
+const frequency =
+document.getElementById("frequency").value;
+  const savingsPlan = {
+
+  event: currentEvent,
+
+  eventDate:
+    eventDates[currentEvent] || "TBA",
+
+  paymentMethod:
+    paymentMethod,
+
+  budget:
+    parseInt(budget),
+
+  savedAmount: 0,
+
+  debitDate:
+    debitDate,
+
+  frequency:
+    frequency,
+
+  created:
+    new Date().toISOString()
+
+};}
+function openSavingsPopup(){}
+function closeSavingsPopup(){}
+function saveEventPlan(){
+  
+}
+function addSavings(index){}
+function getDaysUntilEvent(eventDate){}
+function calculateRecommendedDebit(
+  remainingAmount,
+  daysRemaining,
+  frequency
+){}
+
+function loadSavingsPlans(){}
+const originalSaveMoney =
+  saveMoney;
+
+saveMoney = function() {
+
+  openSavingsPopup();
+
+};
+saveMoney = function () {
+  openBudgetPlanner();
+};
+const originalSwitchPage =
+  switchPage;
+
+switchPage = function(page) {
+
+  originalSwitchPage(page);
+
+  if (page === "budget") {
+
+    loadSavingsPlans();
+
+  }
+
+};
+const originalSwitchPageBudget =
+  switchPage;
+
+switchPage = function(page){
+
+  originalSwitchPageBudget(page);
+
+  if(page === "budget"){
+
+    loadBudgetPlans();
+
+  }
+  
+
+};
+function generateValidationToken() {
+
+  const rawData =
+    Date.now() +
+    Math.random().toString(36).substring(2) +
+    navigator.userAgent;
+
+  return btoa(rawData)
+    .replace(/=/g, "")
+    .replace(/\+/g, "")
+    .replace(/\//g, "");
+}
+function generateSecureTicket(
+  eventName,
+  eventDate,
+  ticketType
+) {
+
+  let userId =
+    localStorage.getItem("userId");
+
+  if (!userId) {
+
+    userId =
+      "USER-" +
+      Math.floor(Math.random() * 1000000);
+
+    localStorage.setItem(
+      "userId",
+      userId
+    );
+  }
+
+  const ticketId =
+    "GG-" +
+    Date.now() +
+    "-" +
+    Math.floor(Math.random() * 100000);
+
+  const validationToken =
+    generateValidationToken();
+
+  return {
+
+    userId: userId,
+
+    ticketId: ticketId,
+
+    eventName: eventName,
+
+    eventDate: eventDate,
+
+    ticketType: ticketType,
+
+    purchaseDate:
+      new Date().toISOString(),
+
+    validationToken:
+      validationToken,
+
+    status: "VALID"
+
+  };
+}
+function createEventQR(
+  eventName,
+  eventDate,
+  ticketType
+) {
+
+  const ticketData =
+    generateSecureTicket(
+      eventName,
+      eventDate,
+      ticketType
+    );
+
+  let tickets =
+    JSON.parse(
+      localStorage.getItem(
+        "purchasedTickets"
+      ) || "[]"
+    );
+
+  tickets.push(ticketData);
+
+  localStorage.setItem(
+    "purchasedTickets",
+    JSON.stringify(tickets)
+  );
+
+  const qrBox =
+    document.getElementById(
+      "realQRCode"
+    );
+
+  qrBox.innerHTML = "";
+
+  new QRCode(
+    qrBox,
+    {
+      text: JSON.stringify(
+        ticketData
+      ),
+      width: 180,
+      height: 180
+    }
+  );
+
+  document.getElementById(
+    "ticketIdDisplay"
+  ).innerHTML =
+
+    "Ticket ID: " +
+    ticketData.ticketId +
+    "<br>" +
+
+    "User ID: " +
+    ticketData.userId +
+    "<br>" +
+
+    "Event Date: " +
+    ticketData.eventDate +
+    "<br>" +
+
+    "Ticket Type: " +
+    ticketData.ticketType;
+
+  return ticketData;
+}
+function openBudgetPlanner() {
+  loadPaymentMethods();
+updateDebitDateOptions();
+
+  document
+    .getElementById("budgetPlannerPopup")
+    .classList.remove("hidden");
+
+}
+const originalOpenBudgetPlanner =
+  openBudgetPlanner;
+
+openBudgetPlanner = function() {
+
+  originalOpenBudgetPlanner();
+
+  importProfileCardsToPopup();
+
+};
+
+function closeBudgetPlanner() {
+
+  document
+    .getElementById("budgetPlannerPopup")
+    .classList.add("hidden");
+
+}
+
+function saveBudgetPlan() {
+
+  const goal =
+    parseInt(
+      document.getElementById(
+        "eventBudgetGoal"
+      ).value
+    );
+
+  const debitAmount =
+    parseInt(
+      document.getElementById(
+        "eventDebitAmount"
+      ).value
+    ) || 0;
+
+  const debitDate =
+    document.getElementById(
+      "eventDebitDate"
+    ).value;
+
+  const duration =
+    document.getElementById(
+      "eventDuration"
+    ).value;
+
+  const plan = {
+
+    event: currentEvent,
+
+    targetAmount: goal,
+
+    currentSaved: 0,
+
+    debitAmount: debitAmount,
+
+    debitDate: debitDate,
+
+    duration: duration,
+
+    created:
+      new Date().toISOString()
+
+  };
+
+  let plans =
+    JSON.parse(
+      localStorage.getItem(
+        "eventBudgetPlans"
+      ) || "[]"
+    );
+
+  plans.push(plan);
+
+  localStorage.setItem(
+    "eventBudgetPlans",
+    JSON.stringify(plans)
+  );
+
+  loadBudgetPlans();
+
+  closeBudgetPlanner();
+
+}
+function loadBudgetPlans() {
+
+  const container =
+    document.getElementById(
+      "budgetPlansContainer"
+    );
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  let plans =
+    JSON.parse(
+      localStorage.getItem(
+        "eventBudgetPlans"
+      ) || "[]"
+    );
+
+  plans.forEach((plan,index)=>{
+
+    let percent =
+      (plan.currentSaved /
+      plan.targetAmount) * 100;
+
+    container.innerHTML += `
+
+      <div class="bg-[#1c1b1c] p-4 rounded-xl">
+
+        <h3 class="font-bold">
+          ${plan.event}
+        </h3>
+
+        <p>
+          Target:
+          R${plan.targetAmount}
+        </p>
+
+        <p>
+          Saved:
+          R${plan.currentSaved}
+        </p>
+
+        <p>
+          Debit:
+          R${plan.debitAmount}
+        </p>
+
+        <p>
+          Date:
+          ${plan.debitDate}
+        </p>
+
+        <p>
+          Duration:
+          ${plan.duration}
+        </p>
+
+        <p>
+  Status:
+  ${plan.status || "Active"}
+</p>
+
+${plan.cancelledDate ? `
+<p>
+  Cancelled On:
+  ${plan.cancelledDate}
+</p>
+` : ""}
+
+
+
+        <div class="w-full bg-gray-700 h-4 rounded-full overflow-hidden mt-3">
+
+  <div style="
+    width:${percent}%;
+    height:100%;
+    background: linear-gradient(to right, red, orange, limegreen);
+    transition: width 0.5s ease;
+  ">
+  
+  </div>
+  
+
+</div>
+
+<button
+  onclick="toggleBudgetButtons(${index})"
+  class="mt-3 w-full bg-[#2a2a2a] text-white py-2 rounded-xl font-bold">
+
+  Budget Actions ⌄
+
+</button>
+
+<div
+  id="budgetButtons${index}"
+  class="hidden mt-2 space-y-2">
+
+  <button
+    onclick="addSavings(${index})"
+    class="w-full bg-lime-400 text-black py-2 rounded-xl">
+    + Add R100 Savings
+  </button>
+
+  <button
+    onclick="resetBudget(${index})"
+    class="w-full bg-blue-500 text-white py-2 rounded-xl">
+    Reset Budget
+  </button>
+
+  <button
+    onclick="withdrawSavings(${index})"
+    class="w-full bg-cyan-500 text-white py-2 rounded-xl">
+    Withdraw Funds
+  </button>
+
+  <button
+    onclick="transferSavings(${index})"
+    class="w-full bg-purple-500 text-white py-2 rounded-xl">
+    Transfer Funds
+  </button>
+
+  <button
+    onclick="cancelBudgetPlan(${index})"
+    class="w-full bg-orange-500 text-white py-2 rounded-xl">
+    Cancel Budget
+  </button>
+
+  <button
+    onclick="deleteBudgetPlan(${index})"
+    class="w-full bg-red-500 text-white py-2 rounded-xl">
+    Delete Budget
+  </button>
+
+</div>
+      </div>
+
+    `;
+
+  });
+
+}
+function updateDebitDateOptions() {
+
+  const duration =
+    document.getElementById(
+      "eventDuration"
+    ).value;
+
+  const select =
+    document.getElementById(
+      "eventDebitDate"
+    );
+
+  select.innerHTML = "";
+
+  if(duration === "monthly") {
+
+    for(let i = 1; i <= 30; i++) {
+
+      select.innerHTML +=
+        `<option value="${i}">
+          Day ${i}
+        </option>`;
+
+    }
+
+  } else {
+
+    const days = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ];
+
+    days.forEach(day => {
+
+      select.innerHTML +=
+        `<option value="${day}">
+          ${day}
+        </option>`;
+
+    });
+
+  }
+
+}
+function showNewPaymentForm() {
+
+  const popupForm =
+    document.getElementById(
+      "popupPaymentMethodForm"
+    );
+
+  if (popupForm) {
+
+    popupForm.classList.remove(
+      "hidden"
+    );
+
+  }
+
+}
+
+function toggleNewPaymentMethod() {
+
+}
+function saveNewPaymentMethod() {
+
+  const method = {
+
+    bank:
+      document.getElementById(
+        "newBankName"
+      ).value,
+
+    holder:
+      document.getElementById(
+        "newAccountHolder"
+      ).value,
+
+    account:
+      document.getElementById(
+        "newAccountNumber"
+      ).value,
+
+    type:
+      document.getElementById(
+        "newAccountType"
+      ).value
+
+  };
+
+  let methods =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  methods.push(method);
+
+  localStorage.setItem(
+    "savedPaymentMethods",
+    JSON.stringify(methods)
+  );
+
+  loadPaymentMethods();
+
+ document.getElementById(
+  "popupPaymentMethodForm"
+).classList.add("hidden");
+
+}
+function loadPaymentMethods() {
+
+  const selector =
+    document.getElementById(
+      "paymentMethodSelector"
+    );
+
+  if (!selector) return;
+
+  selector.innerHTML =
+    '<option value="">Select Saved Card</option>';
+
+  const cards =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  cards.forEach((card,index)=>{
+
+    selector.innerHTML +=
+      `<option value="${index}">
+        **** **** **** ${card.cardNumber.slice(-4)}
+      </option>`;
+
+  });
+
+}
+function swapDurationAndDebitDate() {
+
+  const duration =
+    document.getElementById("eventDuration");
+
+  const debitDate =
+    document.getElementById("eventDebitDate");
+
+  if (!duration || !debitDate) return;
+
+  const durationLabel =
+    duration.previousElementSibling;
+
+  const debitLabel =
+    debitDate.previousElementSibling;
+
+  debitLabel.before(durationLabel);
+  debitLabel.before(duration);
+
+}
+
+document.addEventListener(
+  "DOMContentLoaded",
+  swapDurationAndDebitDate
+);
+function saveCardMethod() {
+
+ const holder =
+  document.getElementById(
+    "popupCardHolderName"
+  ).value.trim();
+
+const cardNumber =
+  document.getElementById(
+    "popupCardNumber"
+  ).value.replace(/\s/g,"");
+
+const cvv =
+  document.getElementById(
+    "popupCardCVV"
+  ).value.trim();
+
+  if(!holder){
+    alert("Enter Cardholder Name");
+    return;
+  }
+
+  if(
+    cardNumber.length < 13 ||
+    cardNumber.length > 19
+  ){
+    alert("Enter a valid card number");
+    return;
+  }
+
+  if(
+    cvv.length < 3 ||
+    cvv.length > 4
+  ){
+    alert("Enter a valid CVV");
+    return;
+  }
+
+  const card = {
+
+    holder: holder,
+
+    cardNumber: cardNumber,
+
+    cvv: cvv,
+
+    
+
+    created:
+      new Date().toISOString()
+
+  };
+
+  let cards =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  cards.push(card);
+
+  localStorage.setItem(
+    "savedPaymentMethods",
+    JSON.stringify(cards)
+  );
+
+  loadPaymentMethods();
+
+  document.getElementById(
+  "popupCardHolderName"
+).value = "";
+
+document.getElementById(
+  "popupCardNumber"
+).value = "";
+
+document.getElementById(
+  "popupCardCVV"
+).value = "";
+
+document.getElementById(
+  "popupPaymentMethodForm"
+).classList.add("hidden");
+
+  loadSavedCardsProfile();
+
+  document.getElementById(
+    "newPaymentMethodForm"
+  ).classList.add("hidden");
+
+  alert(
+    "Card saved successfully"
+  );
+
+}
+
+
+function importProfileCardsToPopup() {
+
+  const selector =
+    document.getElementById(
+      "paymentMethodSelector"
+    );
+
+  if (!selector) return;
+
+  const profileCards =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  profileCards.forEach((card,index)=>{
+
+    const exists =
+      Array.from(selector.options)
+      .some(option =>
+        option.text.includes(
+          card.cardNumber.slice(-4)
+        )
+      );
+
+    if(!exists){
+
+      selector.innerHTML += `
+        <option value="profile-${index}">
+          ${card.holder}
+          - **** ${card.cardNumber.slice(-4)}
+        </option>
+      `;
+
+    }
+
+  });
+
+}
+function loadSavedCardsProfile() {
+
+  const container =
+    document.getElementById(
+      "savedCardsList"
+    );
+
+  if(!container) return;
+
+  const cards =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  if(cards.length === 0){
+
+    container.innerHTML =
+      "No cards saved";
+
+    return;
+  }
+
+  container.innerHTML = "";
+
+  cards.forEach((card,index)=>{
+
+    container.innerHTML += `
+
+      <div class="bg-[#1c1b1c] p-3 rounded-xl mb-2">
+
+        <div>
+          <strong>
+            ${card.holder}
+          </strong>
+        </div>
+
+        <div>
+          **** **** ****
+          ${card.cardNumber.slice(-4)}
+        </div>
+
+      </div>
+
+    `;
+
+  });
+
+}
+
+const originalProfileSwitch =
+  switchPage;
+
+switchPage = function(page){
+
+  originalProfileSwitch(page);
+
+  if(page === "profile"){
+
+    loadSavedCardsProfile();
+
+  }
+
+};
+document.addEventListener("DOMContentLoaded", () => {
+
+  loadSavedCardsProfile();
+
+});
+function loadSavedCardsProfile() {
+
+  const container =
+    document.getElementById("savedCardsList");
+
+  if (!container) return;
+
+  const cards =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  if (cards.length === 0) {
+
+    container.innerHTML =
+      "No cards saved";
+
+    return;
+  }
+
+  container.innerHTML = "";
+
+  cards.forEach((card,index)=>{
+
+    container.innerHTML += `
+
+      <div class="bg-[#1c1b1c] p-3 rounded-xl mb-2">
+
+        <div>
+          <strong>
+            ${card.holder}
+          </strong>
+        </div>
+
+        <div>
+          **** **** ****
+          ${card.cardNumber ?
+            card.cardNumber.slice(-4)
+            : "N/A"}
+        </div>
+
+        <button
+          onclick="deleteSavedCard(${index})"
+          class="mt-2 bg-red-500 text-white px-3 py-1 rounded-lg">
+
+          Delete
+
+        </button>
+
+      </div>
+
+    `;
+
+  });
+
+}
+function deleteSavedCard(index) {
+
+  const cards =
+    JSON.parse(
+      localStorage.getItem(
+        "savedPaymentMethods"
+      ) || "[]"
+    );
+
+  if (
+    !confirm(
+      "Delete this card?"
+    )
+  ) {
+    return;
+  }
+
+  cards.splice(index,1);
+
+  localStorage.setItem(
+    "savedPaymentMethods",
+    JSON.stringify(cards)
+  );
+
+  loadSavedCardsProfile();
+
+  if (
+    typeof loadPaymentMethods ===
+    "function"
+  ) {
+    loadPaymentMethods();
+  }
+
+}
+function cancelBudgetPlan(index) {
+
+  let plans =
+    JSON.parse(
+      localStorage.getItem(
+        "eventBudgetPlans"
+      ) || "[]"
+    );
+
+  if (!plans[index]) {
+    return;
+  }
+
+  const confirmCancel = confirm(
+    "Are you sure you want to cancel this budget plan?\n\n" +
+    "Future debit orders will stop, but your saved funds will remain available."
+  );
+
+  if (!confirmCancel) {
+    return;
+  }
+
+  plans[index].status = "Cancelled";
+
+  plans[index].cancelledDate =
+    new Date().toLocaleDateString();
+
+  plans[index].debitAmount = 0;
+
+  localStorage.setItem(
+    "eventBudgetPlans",
+    JSON.stringify(plans)
+  );
+
+  loadBudgetPlans();
+
+  alert(
+    "Budget plan cancelled.\n\n" +
+    "Saved amount: R" +
+    plans[index].currentSaved +
+    "\nFuture debits have been stopped."
+  );
+
+}
+function deleteBudgetPlan(index) {
+
+  let plans =
+    JSON.parse(
+      localStorage.getItem(
+        "eventBudgetPlans"
+      ) || "[]"
+    );
+
+  if (!plans[index]) {
+    return;
+  }
+
+  const confirmDelete = confirm(
+    "Are you sure you want to permanently delete this budget plan?\n\n" +
+    "This action cannot be undone."
+  );
+
+  if (!confirmDelete) {
+    return;
+  }
+
+  plans.splice(index, 1);
+
+  localStorage.setItem(
+    "eventBudgetPlans",
+    JSON.stringify(plans)
+  );
+
+  loadBudgetPlans();
+
+  alert(
+    "Budget plan deleted successfully."
+  );
+
+}
+function addSavings(index) {
+
+  let plans = JSON.parse(localStorage.getItem("eventBudgetPlans") || "[]");
+
+  if (!plans[index]) return;
+
+  // increase savings by R100
+  plans[index].currentSaved = (plans[index].currentSaved || 0) + 100;
+
+  // save back to storage
+  localStorage.setItem("eventBudgetPlans", JSON.stringify(plans));
+
+  // refresh UI so bar updates
+  loadBudgetPlans();
+}
+function resetBudget(index) {
+
+  let plans = JSON.parse(localStorage.getItem("eventBudgetPlans") || "[]");
+
+  if (!plans[index]) return;
+
+  const confirmReset = confirm("Reset this budget plan and progress bar to R0?");
+
+  if (!confirmReset) return;
+
+  // reset saved amount
+  plans[index].currentSaved = 0;
+
+  localStorage.setItem("eventBudgetPlans", JSON.stringify(plans));
+
+  // refresh UI (this also resets the bar visually)
+  loadBudgetPlans();
+}
+function searchEvents() {
+
+  const searchText =
+    document.getElementById("searchInput")
+    .value
+    .toLowerCase();
+
+  const resultsBox =
+    document.getElementById("searchResults");
+
+  resultsBox.innerHTML = "";
+
+  if (searchText === "") {
+    return;
+  }
+
+  const events =
+    document.querySelectorAll(".event");
+
+  let found = false;
+
+  events.forEach(eventCard => {
+
+    const eventName =
+      eventCard.querySelector("h3")
+      .innerText;
+
+    if (
+      eventName.toLowerCase()
+      .includes(searchText)
+    ) {
+
+      found = true;
+
+      resultsBox.innerHTML += `
+        <div class="bg-[#1c1b1c] p-4 rounded-xl">
+
+          <h3 class="font-bold">
+            ${eventName}
+          </h3>
+
+          <button
+            onclick="viewEvent('${eventName}')"
+            class="mt-2 bg-lime-400 text-black px-4 py-2 rounded-full">
+
+            View Event
+
+          </button>
+
+        </div>
+      `;
+
+    }
+
+  });
+
+  if (!found) {
+
+    resultsBox.innerHTML = `
+      <div class="bg-[#1c1b1c] p-4 rounded-xl text-center">
+        No events found
+      </div>
+    `;
+
+  }
+
+}
+function transferSavings(index) {
+
+  let plans =
+    JSON.parse(
+      localStorage.getItem("eventBudgetPlans") || "[]"
+    );
+
+  if (!plans[index]) return;
+
+  let options = "";
+
+  plans.forEach((plan,i)=>{
+
+    if(i !== index){
+
+      options +=
+        i +
+        " = " +
+        plan.event +
+        "\n";
+
+    }
+
+  });
+
+  const targetIndex =
+    parseInt(
+      prompt(
+        "Transfer to which plan?\n\n" +
+        options
+      )
+    );
+
+  if (
+    isNaN(targetIndex) ||
+    !plans[targetIndex] ||
+    targetIndex === index
+  ) {
+    alert("Invalid selection");
+    return;
+  }
+
+  const amount =
+    parseInt(
+      prompt(
+        "Amount to transfer:"
+      )
+    );
+
+  if (
+    isNaN(amount) ||
+    amount <= 0
+  ) {
+    alert("Invalid amount");
+    return;
+  }
+
+  if (
+    amount >
+    plans[index].currentSaved
+  ) {
+    alert(
+      "Insufficient funds."
+    );
+    return;
+  }
+
+  plans[index].currentSaved -= amount;
+
+  plans[targetIndex].currentSaved += amount;
+
+  localStorage.setItem(
+    "eventBudgetPlans",
+    JSON.stringify(plans)
+  );
+
+  loadBudgetPlans();
+
+  alert(
+    "R" +
+    amount +
+    " transferred from\n" +
+    plans[index].event +
+    "\n\nto\n\n" +
+    plans[targetIndex].event
+  );
+
+}
+function withdrawSavings(index) {
+
+  let plans =
+    JSON.parse(
+      localStorage.getItem("eventBudgetPlans") || "[]"
+    );
+
+  if (!plans[index]) return;
+
+  const amount = parseInt(
+    prompt(
+      "Enter amount to withdraw:"
+    )
+  );
+
+  if (
+    isNaN(amount) ||
+    amount <= 0
+  ) {
+    alert("Invalid amount");
+    return;
+  }
+
+  if (
+    amount >
+    plans[index].currentSaved
+  ) {
+    alert(
+      "Insufficient savings available."
+    );
+    return;
+  }
+
+  const account =
+    prompt(
+      "Enter bank account number:"
+    );
+
+  if (!account) {
+    return;
+  }
+
+  plans[index].currentSaved -= amount;
+
+  localStorage.setItem(
+    "eventBudgetPlans",
+    JSON.stringify(plans)
+  );
+
+  loadBudgetPlans();
+
+  alert(
+    "R" +
+    amount +
+    " withdrawn successfully.\n\n" +
+    "Transferred to account: " +
+    account
+  );
+
+}
+function toggleBudgetButtons(index) {
+
+  const section =
+    document.getElementById(
+      "budgetButtons" + index
+    );
+
+  if (!section) return;
+
+  section.classList.toggle("hidden");
+}
+document.addEventListener("DOMContentLoaded", () => {
+
+  document.querySelectorAll(".event").forEach(eventCard => {
+
+    const eventName =
+      eventCard.querySelector("h3").innerText;
+
+    const favorites =
+      JSON.parse(
+        localStorage.getItem("savedEvents") || "[]"
+      );
+
+    const star =
+      document.createElement("button");
+
+    star.innerHTML =
+      favorites.includes(eventName)
+        ? "⭐"
+        : "☆";
+
+    star.className =
+      "text-xl ml-2";
+
+    star.onclick = () => {
+
+      let favorites =
+        JSON.parse(
+          localStorage.getItem("savedEvents") || "[]"
+        );
+
+      if (
+        favorites.includes(eventName)
+      ) {
+
+        favorites =
+          favorites.filter(
+            item => item !== eventName
+          );
+
+        star.innerHTML = "☆";
+
+      } else {
+
+        favorites.push(eventName);
+
+        star.innerHTML = "⭐";
+
+      }
+
+      localStorage.setItem(
+        "savedEvents",
+        JSON.stringify(favorites)
+      );
+
+      loadProfileHistory();
+
+    };
+
+    const title =
+      eventCard.querySelector("h3");
+
+    title.parentNode.insertBefore(
+      star,
+      title.nextSibling
+    );
+
+  });
+
+});
+function logout(){
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("currentUser");
+    window.location.href = "login.html";
+}
+
+function updateProfileLoginButton(){
+
+    const btn = document.getElementById("profileLoginBtn");
+
+    if(!btn) return;
+
+    const loggedIn =
+        localStorage.getItem("loggedIn");
+
+    if(loggedIn === "true"){
+
+        btn.innerHTML = "My Account";
+
+        btn.onclick = function(){
+
+            alert("You are already signed in.");
+
+        };
+
+    }
+
+}
+
+document.addEventListener("DOMContentLoaded", updateProfileLoginButton);
+
+function openLoginPage() {
+    window.location.href = "log.html";
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    if(localStorage.getItem("loggedIn") === "true"){
+
+        const button =
+            document.getElementById("profileLoginBtn");
+
+        if(button){
+
+            button.style.display = "none";
+
+        }
+
+    }
+
+});
+/* ======================================
+   SHOW/HIDE LOGIN & LOGOUT BUTTONS
+====================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const loginButton = document.getElementById("profileLoginBtn");
+    const logoutButton = document.getElementById("logoutBtn");
+
+    if (localStorage.getItem("currentUser")) {
+
+        if (loginButton) {
+            loginButton.style.display = "none";
+        }
+
+        if (logoutButton) {
+            logoutButton.classList.remove("hidden");
+        }
+
+    } else {
+
+        if (loginButton) {
+            loginButton.style.display = "";
+        }
+
+        if (logoutButton) {
+            logoutButton.classList.add("hidden");
+        }
+
+    }
+
+});
+/* ======================================
+   LOGOUT
+====================================== */
+
+function logoutUser() {
+
+    localStorage.removeItem("currentUser");
+    localStorage.removeItem("loggedIn");
+
+    window.location.href = "GigGuide.html";
+
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div id="eventSavingsPopup"> 
+  <div id="eventSavingsPopup"
+     class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+
+  <div class="bg-[#1c1b1c] p-6 rounded-2xl w-[90%] max-w-md">
+
+    <h2 class="text-xl font-bold mb-4">
+      Create Savings Plan
+    </h2>
+
+    <input
+      id="budgetAmount"
+      type="number"
+      placeholder="Target Budget"
+      class="w-full p-3 bg-black rounded-xl mb-3">
+
+    <input
+      id="debitDate"
+      type="date"
+      class="w-full p-3 bg-black rounded-xl mb-3">
+
+    <select
+      id="frequency"
+      class="w-full p-3 bg-black rounded-xl mb-3">
+
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+
+    </select>
+
+    <select
+      id="paymentMethod"
+      class="w-full p-3 bg-black rounded-xl mb-4">
+
+      <option value="manual">Manual Savings</option>
+      <option value="debit">Debit Order</option>
+
+    </select>
+
+    <div class="flex gap-2">
+
+      <button
+        onclick="saveEventPlan()"
+        class="flex-1 bg-lime-400 text-black py-2 rounded-full">
+
+        Save Plan
+
+      </button>
+
+      <button
+        onclick="closeSavingsPopup()"
+        class="flex-1 bg-red-500 py-2 rounded-full">
+
+        Cancel
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div> </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- EVENT BUDGET POPUP -->
+
+<div id="budgetPlannerPopup"
+class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+
+  <div
+  class="bg-[#1c1b1c] p-6 rounded-2xl w-[90%] max-w-md
+         max-h-[90vh] overflow-y-auto">
+
+    <h2 class="text-xl font-bold mb-4">
+      Event Savings Plan
+    </h2>
+
+    <!-- Budget Goal -->
+
+    <label class="block mb-2">
+      Budget Goal
+    </label>
+
+    <select
+      id="eventBudgetGoal"
+      class="w-full p-3 bg-black rounded-xl mb-3">
+
+      <option value="1000">R1000</option>
+      <option value="2000">R2000</option>
+      <option value="3000">R3000</option>
+
+    </select>
+
+    <!-- Debit Amount -->
+
+    <label class="block mb-2">
+      Debit Order Amount
+    </label>
+
+    <input
+      id="eventDebitAmount"
+      type="number"
+      placeholder="R Amount"
+      class="w-full p-3 bg-black rounded-xl mb-3">
+
+    <!-- Debit Date -->
+
+    <label class="block mb-2">
+      Debit Date
+    </label>
+
+    <select
+  id="eventDebitDate"
+  class="w-full p-3 bg-black rounded-xl mb-3">
+</select>
+
+    <!-- Duration -->
+
+    <label class="block mb-2">
+      Duration
+    </label>
+
+   <select
+  id="eventDuration"
+  onchange="updateDebitDateOptions()"
+  class="w-full p-3 bg-black rounded-xl mb-3">
+
+  <option value="monthly">Monthly</option>
+  <option value="biweekly">Bi-Weekly</option>
+
+</select>
+
+<!-- PAYMENT METHOD -->
+
+<label class="block mb-2">
+  Payment Method
+</label>
+
+<select
+  id="paymentMethodSelector"
+  onchange="toggleNewPaymentMethod()"
+  class="w-full p-3 bg-black rounded-xl mb-3">
+
+  <option value="">
+    Select Payment Method
+  </option>
+
+</select>
+
+<button
+  type="button"
+  onclick="showNewPaymentForm()"
+  class="w-full bg-purple-500 py-2 rounded-xl mb-3">
+
+  + Add New Payment Method
+
+</button>
+
+<div
+  id="popupPaymentMethodForm"
+  class="hidden space-y-2">
+
+  <input
+    id="popupCardHolderName"
+    placeholder="Cardholder Name"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <input
+    id="popupCardNumber"
+    maxlength="19"
+    placeholder="Card Number"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <input
+    id="popupCardCVV"
+    type="password"
+    maxlength="4"
+    placeholder="CVV"
+    class="w-full p-3 bg-black rounded-xl">
+
+  <button
+    type="button"
+    onclick="saveCardMethod()"
+    class="w-full bg-lime-400 text-black py-2 rounded-xl">
+
+    Save Card
+
+  </button>
+
+</div>
+
+    <div class="flex gap-2">
+
+      <button
+        onclick="saveBudgetPlan()"
+        class="flex-1 bg-lime-400 text-black py-2 rounded-full">
+
+        Save
+
+      </button>
+
+      <button
+        onclick="closeBudgetPlanner()"
+        class="flex-1 bg-red-500 py-2 rounded-full">
+
+        Cancel
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+</body>
+</html>

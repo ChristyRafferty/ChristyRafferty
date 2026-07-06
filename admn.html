@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            appDark: "#080A0F",
+            cardDark: "#111827",
+            softDark: "#1F2937",
+            limeAccent: "#A3E635"
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-appDark text-white">
+  <!-- PAGE WRAPPER -->
+  <div class="max-w-7xl mx-auto px-5 py-6">
+    <!-- TOP BAR -->
+    <header class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-8">
+      <div>
+        <a href="GigGuide.html" class="inline-flex items-center gap-2 text-limeAccent text-sm font-semibold mb-3 hover:opacity-80">
+          ← Back to App
+        </a>
+        <h1 class="text-3xl md:text-4xl font-black tracking-tight">
+          Admin Dashboard
+        </h1>
+        <p class="text-gray-400 mt-2">
+          Manage events, tickets, savings, check-ins, and QR scans.
+        </p>
+      </div>
+      <div class="bg-cardDark border border-white/10 rounded-2xl p-4 min-w-[260px]">
+        <p id="adminEmail" class="text-sm text-limeAccent mb-3"></p>
+        <button onclick="logout()" class="w-full bg-red-500 hover:bg-red-400 transition text-white px-4 py-2 rounded-xl font-bold">
+          Logout
+        </button>
+      </div>
+    </header>
+    <!-- STATS CARDS -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="bg-cardDark border border-white/10 rounded-2xl p-5">
+        <p class="text-gray-400 text-sm">Events</p>
+        <p id="eventsStat" class="text-3xl font-black mt-2">0</p>
+      </div>
+      <div class="bg-cardDark border border-white/10 rounded-2xl p-5">
+        <p class="text-gray-400 text-sm">Tickets Sold</p>
+        <p id="ticketsStat" class="text-3xl font-black mt-2">0</p>
+      </div>
+      <div class="bg-cardDark border border-white/10 rounded-2xl p-5">
+        <p class="text-gray-400 text-sm">Revenue</p>
+        <p id="revenueStat" class="text-3xl font-black mt-2">R0</p>
+      </div>
+      <div class="bg-cardDark border border-white/10 rounded-2xl p-5">
+        <p class="text-gray-400 text-sm">Check-ins</p>
+        <p id="checkinsStat" class="text-3xl font-black mt-2">0</p>
+      </div>
+    </section>
+    <!-- NAV TABS -->
+    <nav class="bg-cardDark border border-white/10 rounded-2xl p-2 flex flex-wrap gap-2 mb-8">
+      <button onclick="showSection('upload')" class="tab-btn bg-limeAccent text-black px-4 py-2 rounded-xl font-bold">
+        Upload
+      </button>
+      <button onclick="showSection('tickets')" class="tab-btn bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl font-bold">
+        Tickets
+      </button>
+      <button onclick="showSection('savings')" class="tab-btn bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl font-bold">
+        Savings
+      </button>
+      <button onclick="showSection('scanner')" class="tab-btn bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl font-bold">
+        Scanner
+      </button>
+      <button onclick="showSection('uploadedEvents')" class="tab-btn bg-white/5 hover:bg-white/10 px-4 py-2 rounded-xl font-bold">
+        Uploaded Events
+      </button>
+    </nav>
+    <!-- MAIN GRID -->
+    <main class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
+      <!-- LEFT CONTENT -->
+      <div class="space-y-6">
+        <!-- UPLOAD SECTION -->
+        <section id="upload" class="dashboard-section bg-cardDark border border-white/10 rounded-3xl p-6">
+          <div class="mb-6">
+            <h2 class="text-2xl font-black">Upload Event</h2>
+            <p class="text-gray-400 mt-1">
+
+                Add a new event for users to discover and buy tickets.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="space-y-2">
+              <span class="text-sm text-gray-300 font-semibold">Event Name</span>
+              <input id="name" placeholder="Summer Night Party" class="input-style">
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm text-gray-300 font-semibold">Date</span>
+              <input id="date" type="date" class="input-style">
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm text-gray-300 font-semibold">Location</span>
+              <input id="location" placeholder="Cape Town" class="input-style">
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm text-gray-300 font-semibold">Event Type</span>
+              <select id="type" class="input-style">
+                <option value="nightlife">Nightlife</option>
+                <option value="festival">Festival</option>
+                <option value="music">Music</option>
+                <option value="lifestyle">Lifestyle</option>
+              </select>
+            </label>
+            <label class="space-y-2 md:col-span-2">
+              <span class="text-sm text-gray-300 font-semibold">Image Path</span>
+              <input id="image" placeholder="images/file.jpg" class="input-style">
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm text-gray-300 font-semibold">Ticket Price</span>
+              <input id="price" placeholder="150" class="input-style">
+            </label>
+            <label class="space-y-2">
+              <span class="text-sm text-gray-300 font-semibold">Max Tickets</span>
+              <input id="limit" placeholder="100" class="input-style">
+            </label>
+            <label class="space-y-2">
+    <span class="text-sm text-gray-300 font-semibold">
+        Facebook Page
+    </span>
+
+    <input
+        id="facebook"
+        type="url"
+        placeholder="https://facebook.com/YourPage"
+        class="input-style">
+</label>
+
+<label class="space-y-2">
+    <span class="text-sm text-gray-300 font-semibold">
+        Instagram Page
+    </span>
+
+    <input
+        id="instagram"
+        type="url"
+        placeholder="https://instagram.com/YourPage"
+        class="input-style">
+</label>
+
+<label class="space-y-2 md:col-span-2">
+    <span class="text-sm text-gray-300 font-semibold">
+        TikTok Page
+    </span>
+
+    <input
+        id="tiktok"
+        type="url"
+        placeholder="https://www.tiktok.com/@YourPage"
+        class="input-style">
+</label>
+          </div>
+          <img id="preview" class="w-48 mt-5 hidden rounded-2xl border border-white/10">
+          <button onclick="addEvent()" class="mt-6 bg-limeAccent text-black px-6 py-3 rounded-2xl font-black hover:opacity-90 transition">
+            Upload Event
+          </button>
+        </section>
+        <!-- TICKETS SECTION -->
+        <section id="ticketsSection" class="dashboard-section hidden bg-cardDark border border-white/10 rounded-3xl p-6">
+          <h2 class="text-2xl font-black mb-2">Tickets Bought</h2>
+          <p id="ticketCount" class="text-limeAccent mb-5 font-semibold"></p>
+          <div id="ticketList" class="space-y-3"></div>
+        </section>
+        <!-- SAVINGS SECTION -->
+        <section id="savingsSection" class="dashboard-section hidden bg-cardDark border border-white/10 rounded-3xl p-6">
+          <h2 class="text-2xl font-black mb-5">User Savings</h2>
+          <div id="savingsDisplay" class="space-y-3"></div>
+          <button onclick="createCoupon()" class="mt-6 bg-purple-500 hover:bg-purple-400 transition px-5 py-3 rounded-2xl font-bold">
+            Generate Coupon
+          </button>
+          <p id="coupon" class="mt-4 text-limeAccent font-bold"></p>
+        </section>
+        <!-- SCANNER SECTION -->
+        <section id="scannerSection" class="dashboard-section hidden bg-cardDark border border-white/10 rounded-3xl p-6">
+          <h2 class="text-2xl font-black mb-4">Scan Ticket</h2>
+          <div class="bg-black/30 border border-white/10 rounded-2xl p-4 w-fit">
+            <div id="reader" style="width:300px"></div>
+          </div>
+          <p id="scanResult" class="mt-4 text-limeAccent font-bold"></p>
+          <h3 class="mt-8 mb-3 font-black text-lg">Scanned Records</h3>
+          <div id="scannedList" class="space-y-3"></div>
+        </section>
+        <!-- UPLOADED EVENTS SECTION -->
+        <section id="uploadedEventsSection" class="dashboard-section hidden bg-cardDark border border-white/10 rounded-3xl p-6">
+          <h2 class="text-2xl font-black mb-5">Uploaded Events</h2>
+          <div id="uploadedEventsList" class="space-y-3"></div>
+        </section>
+      </div>
+      <!-- RIGHT SIDEBAR -->
+      <aside class="space-y-6">
+        <div class="bg-cardDark border border-white/10 rounded-3xl p-6">
+          <h3 class="text-xl font-black mb-4">Quick Actions</h3>
+          <button onclick="showStats()" class="w-full bg-limeAccent text-black px-4 py-3 rounded-2xl font-black hover:opacity-90 transition">
+            View Stats
+          </button>
+        </div>
+        <div class="bg-cardDark border border-white/10 rounded-3xl p-6">
+          <h3 class="text-xl font-black mb-4">Check-ins</h3>
+          <div id="checkinList" class="space-y-3"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <style>
+    .input-style {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #0B1220;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      outline: none;
+    }
+    .input-style:focus {
+      border-color: #A3E635;
+      box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.15);
+    }
+    .input-style::placeholder {
+      color: rgba(255,255,255,0.35);
+    }
+  </style>
+  <script>
+    // ADMIN AUTH CHECK
+    const currentUser = localStorage.getItem("currentUser");
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    const loggedInUser = users.find(u => u.email === currentUser);
+   /* if (!currentUser || !loggedInUser) {
+      alert("❌ Please login first");
+      window.location.href = "log.html";
+    }*/
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("adminEmail").innerText =
+        "Logged in as: " + currentUser;
+      loadEvents();
+      loadTickets();
+      loadSavings();
+      loadCheckins();
+      loadUploadedEvents();
+      updateStats();
+      startScanner();
+    });
+    function showSection(section) {
+      document.getElementById("upload").classList.add("hidden");
+      document.getElementById("ticketsSection").classList.add("hidden");
+      document.getElementById("savingsSection").classList.add("hidden");
+      document.getElementById("scannerSection").classList.add("hidden");
+      document.getElementById("uploadedEventsSection").classList.add("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("bg-limeAccent", "text-black");
+        btn.classList.add("bg-white/5");
+      });
+      event.target.classList.remove("bg-white/5");
+      event.target.classList.add("bg-limeAccent", "text-black");
+      if (section === "upload") {
+        document.getElementById("upload").classList.remove("hidden");
+      }
+      if (section === "tickets") {
+        document.getElementById("ticketsSection").classList.remove("hidden");
+        loadTickets();
+      }
+      if (section === "savings") {
+        document.getElementById("savingsSection").classList.remove("hidden");
+        loadSavings();
+      }
+      if (section === "scanner") {
+        document.getElementById("scannerSection").classList.remove("hidden");
+      }
+      if (section === "uploadedEvents") {
+        document.getElementById("uploadedEventsSection").classList.remove("hidden");
+        loadUploadedEvents();
+      }
+    }
+    function addEvent() {
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+      const newEvent = {
+        name: document.getElementById("name").value,
+        date: document.getElementById("date").value,
+        location: document.getElementById("location").value,
+        image: document.getElementById("image").value,
+        price: document.getElementById("price").value,
+        type: document.getElementById("type").value,
+        limit: document.getElementById("limit").value,
+        facebook: document.getElementById("facebook").value,
+instagram: document.getElementById("instagram").value,
+tiktok: document.getElementById("tiktok").value
+      };
+      if (!newEvent.name || !newEvent.date || !newEvent.location || !newEvent.price) {
+        alert("Please fill in event name, date, location, and price.");
+        return;
+      }
+      events.push(newEvent);
+      localStorage.setItem("events", JSON.stringify(events));
+      alert("✅ Event Uploaded");
+      clearInputs();
+      loadEvents();
+      loadUploadedEvents();
+      updateStats();
+    }
+    function clearInputs() {
+      document.getElementById("name").value = "";
+      document.getElementById("date").value = "";
+      document.getElementById("location").value = "";
+      document.getElementById("image").value = "";
+      document.getElementById("price").value = "";
+      document.getElementById("limit").value = "";
+      document.getElementById("preview").style.display = "none";
+      document.getElementById("facebook").value = "";
+document.getElementById("instagram").value = "";
+document.getElementById("tiktok").value = "";
+    }
+    function loadEvents() {
+      loadUploadedEvents();
+    }
+    function loadUploadedEvents() {
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+      const list = document.getElementById("uploadedEventsList");
+      if (!list) return;
+      list.innerHTML = "";
+      if (events.length === 0) {
+        list.innerHTML = "<p class='text-gray-400'>No uploaded events yet.</p>";
+        return;
+      }
+      events.forEach((event, index) => {
+        list.innerHTML += `
+          <div class="bg-softDark border border-white/10 p-4 rounded-2xl flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <p class="font-black text-lg">${event.name}</p>
+              <p class="text-sm text-gray-400">${event.date} • ${event.location}</p>
+              <p class="text-sm text-limeAccent font-bold mt-1">R${event.price}</p>
+              <p class="text-xs text-gray-500 mt-1">Type: ${event.type || "N/A"} • Limit: ${event.limit || "N/A"}</p>
+              <div class="mt-3 space-y-1">
+
+    ${event.facebook ? `
+        <p>
+            <span class="font-semibold text-blue-400">Facebook:</span>
+            <a href="${event.facebook}" target="_blank" class="text-limeAccent underline">
+                ${event.facebook}
+            </a>
+        </p>
+    ` : ""}
+
+    ${event.instagram ? `
+        <p>
+            <span class="font-semibold text-pink-400">Instagram:</span>
+            <a href="${event.instagram}" target="_blank" class="text-limeAccent underline">
+                ${event.instagram}
+            </a>
+        </p>
+    ` : ""}
+
+    ${event.tiktok ? `
+        <p>
+            <span class="font-semibold">TikTok:</span>
+            <a href="${event.tiktok}" target="_blank" class="text-limeAccent underline">
+                ${event.tiktok}
+            </a>
+        </p>
+    ` : ""}
+
+</div>
+            </div>
+            <button onclick="deleteEvent(${index})" class="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-2 rounded-xl font-bold hover:bg-red-500 hover:text-white transition">
+              Delete
+            </button>
+          </div>
+        `;
+      });
+    }
+    function deleteEvent(index) {
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+      events.splice(index, 1);
+      localStorage.setItem("events", JSON.stringify(events));
+      loadUploadedEvents();
+      updateStats();
+    }
+    document.getElementById("image").addEventListener("input", function () {
+      const img = document.getElementById("preview");
+      if (this.value) {
+        img.src = this.value;
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+    });
+    function loadTickets() {
+      let tickets = JSON.parse(localStorage.getItem("tickets")) || [];
+      const list = document.getElementById("ticketList");
+      const count = document.getElementById("ticketCount");
+      list.innerHTML = "";
+      count.innerText = "Total Tickets Sold: " + tickets.length;
+      if (tickets.length === 0) {
+        list.innerHTML = "<p class='text-gray-400'>No ticket purchases yet.</p>";
+        return;
+      }
+      tickets.forEach(t => {
+        list.innerHTML += `
+          <div class="bg-softDark border border-white/10 p-4 rounded-2xl">
+            <p class="font-black">${t.event}</p>
+            <p class="text-sm text-gray-400">User: ${t.user}</p>
+            <p class="text-xs text-gray-500">${t.date}</p>
+          </div>
+        `;
+      });
+    }
+    function loadSavings() {
+      let savings = JSON.parse(localStorage.getItem("userSavings")) || {};
+      let output = "";
+      for (let user in savings) {
+        output += `
+          <div class="bg-softDark border border-white/10 p-4 rounded-2xl">
+            <p class="font-bold">${user}</p>
+            <p class="text-limeAccent">Saved: R${savings[user]}</p>
+          </div>
+        `;
+      }
+      document.getElementById("savingsDisplay").innerHTML =
+        output || "<p class='text-gray-400'>No savings data yet.</p>";
+    }
+    function createCoupon() {
+      const code = "SAVE" + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById("coupon").innerText = "Coupon generated: " + code;
+    }
+    function startScanner() {
+      if (window.scannerStarted) return;
+      window.scannerStarted = true;
+      const script = document.createElement("script");
+      script.src = "https://unpkg.com/html5-qrcode";
+      document.body.appendChild(script);
+      script.onload = () => {
+        const scanner = new Html5Qrcode("reader");
+        scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: 250
+          },
+          function(decodedText) {
+            document.getElementById("scanResult").innerText =
+              "✅ Ticket Scanned: " + decodedText;
+            let scanned = JSON.parse(localStorage.getItem("scannedTickets")) || [];
+            if (scanned.find(t => t.ticket === decodedText)) {
+              alert("❌ Ticket already used!");
+              return;
+            }
+            scanned.push({
+              ticket: decodedText,
+              time: new Date().toLocaleString()
+            });
+            localStorage.setItem("scannedTickets", JSON.stringify(scanned));
+            let checkins = JSON.parse(localStorage.getItem("checkins")) || [];
+            checkins.push({
+              ticket: decodedText,
+              time: new Date().toLocaleString()
+            });
+            localStorage.setItem("checkins", JSON.stringify(checkins));
+            loadCheckins();
+            updateStats();
+            alert("✅ Entry allowed");
+          },
+          function(error) {
+            // Ignore scan errors
+          }
+        );
+      };
+    }
+    function loadCheckins() {
+      let checkins = JSON.parse(localStorage.getItem("checkins")) || [];
+      let output = "";
+      checkins.forEach(c => {
+        output += `
+          <div class="bg-softDark border border-white/10 p-3 rounded-2xl">
+            <p class="font-bold">✅ ${c.ticket}</p>
+            <small class="text-gray-400">${c.time}</small>
+          </div>
+        `;
+      });
+      document.getElementById("checkinList").innerHTML =
+        output || "<p class='text-gray-400'>No check-ins yet.</p>";
+    }
+    function updateStats() {
+      let events = JSON.parse(localStorage.getItem("events")) || [];
+      let tickets = JSON.parse(localStorage.getItem("tickets")) || [];
+      let checkins = JSON.parse(localStorage.getItem("checkins")) || [];
+      let revenue = tickets.reduce((total, ticket) => {
+        return total + Number(ticket.price || 100);
+      }, 0);
+      document.getElementById("eventsStat").innerText = events.length;
+      document.getElementById("ticketsStat").innerText = tickets.length;
+      document.getElementById("revenueStat").innerText = "R" + revenue;
+      document.getElementById("checkinsStat").innerText = checkins.length;
+    }
+    function showStats() {
+      let tickets = JSON.parse(localStorage.getItem("tickets")) || [];
+      let revenue = tickets.reduce((total, ticket) => {
+        return total + Number(ticket.price || 100);
+      }, 0);
+      alert(
+        "🎟 Tickets Sold: " + tickets.length +
+        "\n💰 Revenue: R" + revenue
+      );
+    }
+    function logout() {
+      localStorage.removeItem("currentUser");
+      window.location.href = "log.html";
+    }
+  </script>
+</body>
+</html>
